@@ -17,6 +17,10 @@ agent = CodeAgent(
            WebpageToMarkdownTool()
     ],
     max_steps=6,
+    instructions=(
+        "Never print the full converted text: it is long and wastes tokens. "
+        "Store it in a variable and pass it directly to final_answer in the same code block. "
+        "If you need to check the result, print only its first 300 characters."
 )
 
 # LAUNCH APP

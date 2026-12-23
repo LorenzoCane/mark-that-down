@@ -38,46 +38,66 @@ class WebpageToMarkdownTool(Tool):
 
         return shrinked_text
         
-    class PdfToMarkdownTool(Tool):
-        name = "pdf_to_markdown"
-        description = ("Converts a PDF into Markdown. Use it for PDF files: a URL ending in .pdf, "
-               "or a local file path. For normal web pages, use webpage_to_markdown instead.")  # TODO: cosa fa e quando usarlo (URL di un PDF o file locale)
-
-        inputs = {
-            "source": {
-                "type": "string",
-                "description": "PDF file path or URL", 
-            },
-        }
-        output_type = "string"
-
-        def forward(self, source: str) -> str:
-            import io
-            import os
-            import requests
-            from pypdf import PdfReader
-            chunk_size = 2000
-
-            # 1.a: Download PDF (if source starts with http)
-            if source.startswith(("http://", "https://")):
-                try: 
-                    response = requests.get(url, timeout=15)
-                    response.raise_for_status()   # 404, 500, etc.
-                except requests.RequestException as e:
-                    return f"Could not fetch any PDF from {source}: {e}"
-                
-                data = response.content
-                
-            # 1.b: If path is given extract content
-            elif os.path.isfile(source):
-                with open(source, "rb") as f:
-                    data = f.read()
+class PdfToMarkdownTool(Tool):
+    name = "pdf_to_markdown"
+    description = ("Converts a PDF into Markdown. Use it for PDF files: a URL ending in .pdf, "
+           "or a local file path. For normal web pages, use webpage_to_markdown instead.")  # TODO: cosa fa e quando usarlo (URL di un PDF o file locale)
+    inputs = {
+        "source": {
+            "type": "string",
+            "description": "PDF file path or URL", 
+        },
+    }
+    output_type = "string"
+    def forward(self, source: str) -> str:
+        import io
+        import os
+        import requests
+        from pypdf import PdfReader
+        import re
+        
+        # 1.a: Download PDF (if source starts with http)
+        if source.startswith(("http://", "https://")):
+            try: 
+                response = requests.get(source, timeout=15)
+                response.raise_for_status()   # 404, 500, etc.
+            except requests.RequestException as e:
+                return f"Could not fetch any PDF from {source}: {e}"
             
-            else:
-                return f"'{source}' is neither a URL nor an existing file."
+            data = response.content
             
-        # TODO 3: controlla che sia davvero un PDF
-        # TODO 4: estrai il testo pagina per pagina
-        # TODO 5: se non c'è testo, restituisci un messaggio chiaro
-        # TODO 6: unisci le pagine e restituisci il Markdown
-        ...
+        # 1.b: If path is given extract content
+        elif os.path.isfile(source):
+            with open(source, "rb") as f:
+                data = f.read()
+        
+        else:
+            return f"'{source}' is neither a URL nor an existing file."
+        
+        # 2: Check it is a PDF file
+        if not data.startswith(b"%PDF"):
+            return f"The file at {source} is not a PDF."
+        
+        # 3: extract text 
+        try:
+            reader = PdfReader(io.BytesIO(data))
+        except Exception as e:
+            return f"Could not read the PDF: {e}" # open the byte data as a file
+        if reader.is_encrypted:
+            return "This PDF is password-protected and can't be read." 
+        
+        pages = []
+        for number, page in enumerate(reader.pages, start=1):
+            text = page.extract_text() or ""     # or "" for 'None' results
+            if text.strip():                     # skip empty pages
+                pages.append(f"## Page {number}\n\n{text.strip()}")
+        
+        # 4: No text exception
+        if not pages:
+            return ("No text found in this PDF. It is probably a scanned document (images only): "
+        "extracting its text would need OCR, which this tool doesn't do.")
+
+        # 5: join pages
+        markdown = "\n\n".join(pages)
+        
+        return re.sub(r"\n{3,}", "\n\n", markdown).strip()

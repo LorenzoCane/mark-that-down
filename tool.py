@@ -41,7 +41,7 @@ class WebpageToMarkdownTool(Tool):
 class PdfToMarkdownTool(Tool):
     name = "pdf_to_markdown"
     description = ("Converts a PDF into Markdown. Use it for PDF files: a URL ending in .pdf, "
-           "or a local file path. For normal web pages, use webpage_to_markdown instead.")  # TODO: cosa fa e quando usarlo (URL di un PDF o file locale)
+           "or a local file path. For normal web pages, use webpage_to_markdown instead.") 
     inputs = {
         "source": {
             "type": "string",

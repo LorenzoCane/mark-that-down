@@ -1,18 +1,15 @@
-from smolagents import CodeAgent, HfApiModel, FinalAnswerTool
-from Gradio_UI import GradioUI
-#custom tools
+from smolagents import CodeAgent, InferenceClientModel, FinalAnswerTool, GradioUI
 from tool import PdfToMarkdownTool, WebpageToMarkdownTool
 
 # MODEL
-model = HfApiModel(
+model = InferenceClientModel(      
     max_tokens=2096,
     temperature=0.5,
-    model_id='Qwen/Qwen2.5-Coder-32B-Instruct',# it is possible that this model may be overloaded
-    custom_role_conversions=None,
+    model_id='Qwen/Qwen2.5-Coder-32B-Instruct',
     flatten_messages_as_text=True,
 )
 
-
+# AGENT
 agent = CodeAgent(
     model=model,
     tools=[FinalAnswerTool(),
@@ -22,5 +19,5 @@ agent = CodeAgent(
     max_steps=6,
 )
 
-
-GradioUI(agent, file_upload_folder="uploads").launch()
+# LAUNCH APP
+GradioUI(agent, file_upload_folder="uploads", reset_agent_memory=True).launch()

@@ -18,6 +18,7 @@ class WebpageToMarkdownTool(Tool):
         import requests
         from markdownify import markdownify
         import re
+        from bs4 import BeautifulSoup
 
         # 1: check url begins with http:// o https://
         if not url.startswith(("http://", "https://")):
@@ -31,8 +32,20 @@ class WebpageToMarkdownTool(Tool):
         # 3 : Check content
         if "text/html" not in response.headers.get("Content-Type", ""):
             return "This URL is not a web page (maybe a PDF?). Use the PDF tool instead."
-        # 4: conversi HTML in Markdown with markdownify
-        md_text = markdownify(response.text, heading_style="ATX")
+        
+        # 4.a : analyze HTML
+        soup = BeautifulSoup(response.text, "html.parser")
+        # 4.b : eliminate no-content tag
+        no_content_tag = ["nav", "aside", "footer", "script","style"]
+        for tag in no_content_tag:
+            for element in soup.find_all(no_content_tag):
+                element.decompose()
+        # 4.c : find content
+        content = soup.find("main") or soup.find("article") or soup.find("body") or soup # first to be not None
+
+        str_text = str(content)        
+        # 4.d: convert HTML in Markdown with markdownify
+        md_text = markdownify(str_text, heading_style="ATX")
         # 5: clean results 
         shrinked_text = re.sub(r"\n{3,}", "\n\n", md_text).strip()
 
@@ -52,9 +65,9 @@ class PdfToMarkdownTool(Tool):
     def forward(self, source: str) -> str:
         import io
         import os
+        import re
         import requests
         from pypdf import PdfReader
-        import re
         
         # 1.a: Download PDF (if source starts with http)
         if source.startswith(("http://", "https://")):

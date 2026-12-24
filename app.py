@@ -18,9 +18,11 @@ agent = CodeAgent(
     ],
     max_steps=6,
     instructions=(
-        "Never print the full converted text: it is long and wastes tokens. "
-        "Store it in a variable and pass it directly to final_answer in the same code block. "
-        "If you need to check the result, print only its first 300 characters."
+        "The output of webpage_to_markdown and pdf_to_markdown IS the final result. "
+        "Call the right tool once and pass its output to final_answer in the same code block, "
+        "for example: md = webpage_to_markdown(url=...); final_answer(md). "
+        "Do not print the result, do not check or improve it, and never reimplement the tools yourself. "
+        "Only if the tool returns an error message, explain it in final_answer or try the other tool."
     )
 )
     

@@ -1,6 +1,18 @@
 from smolagents import CodeAgent, InferenceClientModel, FinalAnswerTool, GradioUI
 from tool import PdfToMarkdownTool, WebpageToMarkdownTool
 
+
+# CUSTUM GRADIO_UI (no file as image)
+class TextOnlyFilesUI(GradioUI):
+    """
+        GradioUI that passes file as path to the file not as image
+    """
+    
+    def _process_message(self, message):
+        text, _files = super()._process_message(message)   # original behavior
+        return text, None                                  #no img
+
+
 # MODEL
 model = InferenceClientModel(      
     max_tokens=2096,
@@ -27,4 +39,4 @@ agent = CodeAgent(
 )
     
 # LAUNCH APP
-GradioUI(agent, file_upload_folder="uploads", reset_agent_memory=True).launch()
+TextOnlyFilesUI(agent, file_upload_folder="uploads", reset_agent_memory=True).launch()

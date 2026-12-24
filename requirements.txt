@@ -2,3 +2,4 @@ smolagents
 requests
 markdownify
 pypdf
+beautifulsoup4

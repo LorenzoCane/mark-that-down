@@ -41,7 +41,7 @@ class WebpageToMarkdownTool(Tool):
             for element in soup.find_all(no_content_tag):
                 element.decompose()
         # 4.c : find content
-        content = soup.find("main") or soup.find("article") or soup.find("body") or soup # first to be not None
+        content = soup.find("article") or soup.find("main") or soup.find("body") or soup # first to be not None
 
         str_text = str(content)        
         # 4.d: convert HTML in Markdown with markdownify

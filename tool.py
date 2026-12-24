@@ -81,8 +81,19 @@ class PdfToMarkdownTool(Tool):
             
         # 1.b: If path is given extract content
         elif os.path.isfile(source):
-            with open(source, "rb") as f:
-                data = f.read()
+            uploads_dir = os.path.realpath("uploads") # upload not uplad/../ as in the first use
+            real_path = os.path.realpath(source)      # resolves "..", symlinks, relative paths
+
+            # Block anything outside uploads/ (e.g. "uploads/../app.py" or "uploads_other/x.pdf")
+            if not real_path.startswith(uploads_dir + os.sep):
+                return "Access denied: only files uploaded through the interface can be converted."
+
+             # Read the file, then delete it whatever happens, so it doesn't stay on the server
+            try:
+                with open(real_path, "rb") as f:
+                    data = f.read()
+            finally:
+                os.remove(real_path)
         
         else:
             return f"'{source}' is neither a URL nor an existing file."

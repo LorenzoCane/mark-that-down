@@ -4,6 +4,8 @@ A code agent that converts a web page or a PDF into Markdown. Give it a URL, or 
 
 Built as practice for the [Hugging Face Agents Course](https://huggingface.co/learn/agents-course), with [smolagents](https://github.com/huggingface/smolagents) and `Qwen/Qwen2.5-Coder-32B-Instruct`.
 
+Try it in HF Space [here](https://huggingface.co/spaces/LorenzoCane/mark-that-down)
+
 ## Tools
 
 | Tool | What it does |
